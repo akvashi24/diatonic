@@ -107,7 +107,7 @@ export function PentatonicShapes() {
   return (
     <main className="min-h-screen bg-[#111008] flex flex-col items-center justify-center px-4 py-14">
       <header className="text-center mb-10">
-        <h1 className="text-4xl font-extrabold tracking-[0.2em] text-[#818cf8] mb-2">
+        <h1 className="text-4xl font-extrabold tracking-[0.2em] text-[#92400e] mb-2">
           {title}
         </h1>
         <p className="text-sm tracking-[0.4em] text-[#6b5844]">{subtitle}</p>
@@ -125,7 +125,7 @@ export function PentatonicShapes() {
             onClick={() => setMode("minor")}
             className={`px-6 py-2 transition-colors ${
               mode === "minor"
-                ? "bg-[#818cf8] text-white"
+                ? "bg-[#92400e] text-white"
                 : "bg-[#1a1610] text-[#6b5844] hover:text-[#b09878]"
             }`}
           >
@@ -135,7 +135,7 @@ export function PentatonicShapes() {
             onClick={() => setMode("major")}
             className={`px-6 py-2 transition-colors ${
               mode === "major"
-                ? "bg-[#818cf8] text-white"
+                ? "bg-[#92400e] text-white"
                 : "bg-[#1a1610] text-[#6b5844] hover:text-[#b09878]"
             }`}
           >
