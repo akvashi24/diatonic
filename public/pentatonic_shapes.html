@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Am Pentatonic — 5 Shapes</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0c1220;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    header { text-align: center; margin-bottom: 52px; }
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+    .scale-notes {
+      font-size: 15px;
+      color: #3d5170;
+      letter-spacing: 6px;
+    }
+    .shapes-row {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .shape-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .shape-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .fret-range {
+      font-size: 10px;
+      color: #2d3f5a;
+      letter-spacing: 1px;
+    }
+    footer {
+      margin-top: 52px;
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      padding: 14px 28px;
+      background: #111d2e;
+      border-radius: 10px;
+      border: 1px solid #1e2d42;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      color: #4a6080;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Am Pentatonic</h1>
+  <p class="scale-notes">A · C · D · E · G</p>
+</header>
+
+<div class="shapes-row" id="shapes-row"></div>
+
+<footer>
+  <div class="legend-item">
+    <svg width="18" height="18" viewBox="0 0 18 18">
+      <circle cx="9" cy="9" r="7.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+    </svg>
+    Root (A)
+  </div>
+  <div class="legend-item">
+    <svg width="18" height="18" viewBox="0 0 18 18">
+      <circle cx="9" cy="9" r="7.5" fill="#3b82f6" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+    </svg>
+    Scale note
+  </div>
+</footer>
+
+<script>
+  // Am pentatonic: A C D E G
+  // s = string index: 0=low E, 5=high e
+  // f = fret number
+  // r = 1 if root (A)
+  const SHAPES = [
+    {
+      name: 'Shape 1', min: 5, max: 8, color: '#ef4444',
+      notes: [
+        {s:0,f:5,r:1},{s:0,f:8,r:0},   // low E:  A  C
+        {s:1,f:5,r:0},{s:1,f:7,r:0},   // A:      D  E
+        {s:2,f:5,r:0},{s:2,f:7,r:1},   // D:      G  A
+        {s:3,f:5,r:0},{s:3,f:7,r:0},   // G:      C  D
+        {s:4,f:5,r:0},{s:4,f:8,r:0},   // B:      E  G
+        {s:5,f:5,r:1},{s:5,f:8,r:0},   // high e: A  C
+      ]
+    },
+    {
+      name: 'Shape 2', min: 7, max: 10, color: '#f97316',
+      notes: [
+        {s:0,f:8,r:0},{s:0,f:10,r:0},  // low E:  C  D
+        {s:1,f:7,r:0},{s:1,f:10,r:0},  // A:      E  G
+        {s:2,f:7,r:1},{s:2,f:10,r:0},  // D:      A  C
+        {s:3,f:7,r:0},{s:3,f:9,r:0},   // G:      D  E
+        {s:4,f:8,r:0},{s:4,f:10,r:1},  // B:      G  A
+        {s:5,f:8,r:0},{s:5,f:10,r:0},  // high e: C  D
+      ]
+    },
+    {
+      name: 'Shape 3', min: 9, max: 13, color: '#22c55e',
+      notes: [
+        {s:0,f:10,r:0},{s:0,f:12,r:0}, // low E:  D  E
+        {s:1,f:10,r:0},{s:1,f:12,r:1}, // A:      G  A
+        {s:2,f:10,r:0},{s:2,f:12,r:0}, // D:      C  D
+        {s:3,f:9,r:0},{s:3,f:12,r:0},  // G:      E  G
+        {s:4,f:10,r:1},{s:4,f:13,r:0}, // B:      A  C
+        {s:5,f:10,r:0},{s:5,f:12,r:0}, // high e: D  E
+      ]
+    },
+    {
+      name: 'Shape 4', min: 12, max: 15, color: '#3b82f6',
+      notes: [
+        {s:0,f:12,r:0},{s:0,f:15,r:0}, // low E:  E  G
+        {s:1,f:12,r:1},{s:1,f:15,r:0}, // A:      A  C
+        {s:2,f:12,r:0},{s:2,f:14,r:0}, // D:      D  E
+        {s:3,f:12,r:0},{s:3,f:14,r:1}, // G:      G  A
+        {s:4,f:13,r:0},{s:4,f:15,r:0}, // B:      C  D
+        {s:5,f:12,r:0},{s:5,f:15,r:0}, // high e: E  G
+      ]
+    },
+    {
+      name: 'Shape 5', min: 14, max: 17, color: '#a855f7',
+      notes: [
+        {s:0,f:15,r:0},{s:0,f:17,r:1}, // low E:  G  A
+        {s:1,f:15,r:0},{s:1,f:17,r:0}, // A:      C  D
+        {s:2,f:14,r:0},{s:2,f:17,r:0}, // D:      E  G
+        {s:3,f:14,r:1},{s:3,f:17,r:0}, // G:      A  C
+        {s:4,f:15,r:0},{s:4,f:17,r:0}, // B:      D  E
+        {s:5,f:15,r:0},{s:5,f:17,r:1}, // high e: G  A
+      ]
+    }
+  ];
+
+  const CW = 38;  // cell width per fret interval
+  const CH = 30;  // cell height per string gap
+  const ML = 22;  // left margin
+  const MT = 14;  // top margin
+  const MR = 10;  // right margin
+  const MB = 20;  // bottom margin
+  const DR = 10;  // dot radius
+  const NS = 6;   // number of strings
+
+  // String labels top→bottom (high e to low E)
+  const STR_LABELS = ['e','B','G','D','A','E'];
+
+  function buildSVG(shape) {
+    const cols = shape.max - shape.min + 1;
+    const W = ML + cols * CW + MR;
+    const H = MT + (NS - 1) * CH + MB;
+
+    let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+
+    // Card background
+    o += `<rect width="${W}" height="${H}" fill="#111d2e" rx="10"/>`;
+
+    // Fretboard background
+    o += `<rect x="${ML}" y="${MT}" width="${cols * CW}" height="${(NS-1)*CH}" fill="#0a1525" rx="3"/>`;
+
+    // Fret wires (vertical)
+    for (let i = 0; i <= cols; i++) {
+      const x = ML + i * CW;
+      if (i === 0) {
+        // Left edge / position marker bar
+        o += `<rect x="${x - 2}" y="${MT}" width="4" height="${(NS-1)*CH}" fill="#7c8ea8" rx="2"/>`;
+      } else {
+        o += `<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT + (NS-1)*CH}"
+          stroke="#1a2d45" stroke-width="1.5"/>`;
+      }
+    }
+
+    // Fret number labels
+    for (let i = 0; i < cols; i++) {
+      const fnum = shape.min + i;
+      const x = ML + i * CW + CW / 2;
+      o += `<text x="${x}" y="${H - 5}" text-anchor="middle" fill="#2a3d58"
+        font-size="9" font-family="monospace" font-weight="600">${fnum}</text>`;
+    }
+
+    // String lines + labels
+    for (let si = 0; si < NS; si++) {
+      const y = MT + si * CH;
+      // String gauge: si=0 is high e (thin), si=5 is low E (thick)
+      const strokeW = (0.55 + si * 0.3).toFixed(2);
+      o += `<line x1="${ML}" y1="${y}" x2="${ML + cols * CW}" y2="${y}"
+        stroke="#2a3f5c" stroke-width="${strokeW}"/>`;
+      // Label
+      o += `<text x="${ML - 5}" y="${y + 4}" text-anchor="end" fill="#2d4060"
+        font-size="9" font-family="monospace">${STR_LABELS[si]}</text>`;
+    }
+
+    // Note dots
+    // Data: s=0 → low E (bottom of diagram = si=5), s=5 → high e (top = si=0)
+    // So diagram y index: si = 5 - s
+    shape.notes.forEach(({s, f, r}) => {
+      const col = f - shape.min;
+      const cx = ML + col * CW + CW / 2;
+      const cy = MT + (5 - s) * CH;
+
+      if (r) {
+        // Root: gold with amber ring
+        o += `<circle cx="${cx}" cy="${cy}" r="${DR}" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>`;
+        // Small inner ring to make root pop
+        o += `<circle cx="${cx}" cy="${cy}" r="${DR - 4}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>`;
+      } else {
+        // Scale note: shape color with subtle highlight
+        o += `<circle cx="${cx}" cy="${cy}" r="${DR}" fill="${shape.color}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+        // Subtle top-left sheen
+        o += `<circle cx="${cx - 3}" cy="${cy - 3}" r="${Math.round(DR * 0.4)}" fill="rgba(255,255,255,0.18)"/>`;
+      }
+    });
+
+    o += `</svg>`;
+    return o;
+  }
+
+  const row = document.getElementById('shapes-row');
+  SHAPES.forEach(shape => {
+    const card = document.createElement('div');
+    card.className = 'shape-card';
+
+    const label = document.createElement('div');
+    label.className = 'shape-label';
+    label.style.color = shape.color;
+    label.textContent = shape.name;
+
+    const diagram = document.createElement('div');
+    diagram.innerHTML = buildSVG(shape);
+
+    const range = document.createElement('div');
+    range.className = 'fret-range';
+    range.textContent = `frets ${shape.min}–${shape.max}`;
+
+    card.append(label, diagram, range);
+    row.appendChild(card);
+  });
+</script>
+</body>
+</html>

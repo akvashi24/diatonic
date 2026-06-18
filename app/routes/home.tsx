@@ -1,13 +1,13 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { PentatonicShapes } from "../components/PentatonicShapes";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "Am Pentatonic — 5 Shapes" },
+    { name: "description", content: "The five pentatonic scale shapes on guitar." },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  return <PentatonicShapes />;
 }
