@@ -9,46 +9,49 @@ function getNote(s: number, f: number): string {
 
 const COLORS = ["#dc2626", "#ca8a04", "#16a34a", "#0891b2", "#2563eb", "#9333ea"] as const;
 
+type Note = { s: number; f: number };
+
 // Am pentatonic box shapes (absolute frets, base key = Am / T=0)
-const SHAPES: { notes: { s: number; f: number }[] }[] = [
-  { notes: [ // Shape 1
-    { s:0,f:5 },{ s:0,f:8 }, { s:1,f:5 },{ s:1,f:7 },
-    { s:2,f:5 },{ s:2,f:7 }, { s:3,f:5 },{ s:3,f:7 },
-    { s:4,f:5 },{ s:4,f:8 }, { s:5,f:5 },{ s:5,f:8 },
-  ]},
-  { notes: [ // Shape 2
-    { s:0,f:8 },{ s:0,f:10 }, { s:1,f:7 },{ s:1,f:10 },
-    { s:2,f:7 },{ s:2,f:10 }, { s:3,f:7 },{ s:3,f:9 },
-    { s:4,f:8 },{ s:4,f:10 }, { s:5,f:8 },{ s:5,f:10 },
-  ]},
-  { notes: [ // Shape 3
-    { s:0,f:10 },{ s:0,f:12 }, { s:1,f:10 },{ s:1,f:12 },
-    { s:2,f:10 },{ s:2,f:12 }, { s:3,f:9 }, { s:3,f:12 },
-    { s:4,f:10 },{ s:4,f:13 }, { s:5,f:10 },{ s:5,f:12 },
-  ]},
-  { notes: [ // Shape 4
-    { s:0,f:12 },{ s:0,f:15 }, { s:1,f:12 },{ s:1,f:15 },
-    { s:2,f:12 },{ s:2,f:14 }, { s:3,f:12 },{ s:3,f:14 },
-    { s:4,f:13 },{ s:4,f:15 }, { s:5,f:12 },{ s:5,f:15 },
-  ]},
-  { notes: [ // Shape 5
-    { s:0,f:15 },{ s:0,f:17 }, { s:1,f:15 },{ s:1,f:17 },
-    { s:2,f:14 },{ s:2,f:17 }, { s:3,f:14 },{ s:3,f:17 },
-    { s:4,f:15 },{ s:4,f:17 }, { s:5,f:15 },{ s:5,f:17 },
-  ]},
-  { notes: [ // Open position — same pattern as Shape 4 one octave lower
-    { s:0,f:0 },{ s:0,f:3 }, { s:1,f:0 },{ s:1,f:3 },
-    { s:2,f:0 },{ s:2,f:2 }, { s:3,f:0 },{ s:3,f:2 },
-    { s:4,f:1 },{ s:4,f:3 }, { s:5,f:0 },{ s:5,f:3 },
-  ]},
+// Shapes 1–5 ascending the neck; last entry is the open position (Shape 4 –12 frets)
+const SHAPES: Note[][] = [
+  [ // Shape 1
+    {s:0,f:5},{s:0,f:8}, {s:1,f:5},{s:1,f:7},
+    {s:2,f:5},{s:2,f:7}, {s:3,f:5},{s:3,f:7},
+    {s:4,f:5},{s:4,f:8}, {s:5,f:5},{s:5,f:8},
+  ],
+  [ // Shape 2
+    {s:0,f:8},{s:0,f:10}, {s:1,f:7},{s:1,f:10},
+    {s:2,f:7},{s:2,f:10}, {s:3,f:7},{s:3,f:9},
+    {s:4,f:8},{s:4,f:10}, {s:5,f:8},{s:5,f:10},
+  ],
+  [ // Shape 3
+    {s:0,f:10},{s:0,f:12}, {s:1,f:10},{s:1,f:12},
+    {s:2,f:10},{s:2,f:12}, {s:3,f:9}, {s:3,f:12},
+    {s:4,f:10},{s:4,f:13}, {s:5,f:10},{s:5,f:12},
+  ],
+  [ // Shape 4
+    {s:0,f:12},{s:0,f:15}, {s:1,f:12},{s:1,f:15},
+    {s:2,f:12},{s:2,f:14}, {s:3,f:12},{s:3,f:14},
+    {s:4,f:13},{s:4,f:15}, {s:5,f:12},{s:5,f:15},
+  ],
+  [ // Shape 5
+    {s:0,f:15},{s:0,f:17}, {s:1,f:15},{s:1,f:17},
+    {s:2,f:14},{s:2,f:17}, {s:3,f:14},{s:3,f:17},
+    {s:4,f:15},{s:4,f:17}, {s:5,f:15},{s:5,f:17},
+  ],
+  [ // Open position
+    {s:0,f:0},{s:0,f:3}, {s:1,f:0},{s:1,f:3},
+    {s:2,f:0},{s:2,f:2}, {s:3,f:0},{s:3,f:2},
+    {s:4,f:1},{s:4,f:3}, {s:5,f:0},{s:5,f:3},
+  ],
 ];
 
-// Extended note map: covers ±12 frets so shape lookups work for any transposition.
+// Covers ±12 frets so shape color lookups work for any transposition.
 function buildExtendedNoteMap(): Map<string, string> {
   const map = new Map<string, string>();
-  SHAPES.forEach((shape, i) => {
+  SHAPES.forEach((notes, i) => {
     const color = COLORS[i];
-    shape.notes.forEach(({ s, f }) => {
+    notes.forEach(({ s, f }) => {
       for (const offset of [-12, 0, 12]) {
         const key = `${s}-${f + offset}`;
         if (!map.has(key)) map.set(key, color);
@@ -62,6 +65,11 @@ const EXTENDED_NOTE_MAP = buildExtendedNoteMap();
 
 const MINOR_INTERVALS = [0, 3, 5, 7, 10];
 const MAJOR_INTERVALS = [0, 2, 4, 7,  9];
+const MINOR_DEGREE_NAMES  = ["I", "♭III", "IV", "V", "♭VII"];
+const MAJOR_DEGREE_NAMES  = ["I",  "II", "III", "V",   "VI"];
+// Diatonic triad third (semitones) per degree: 3=minor, 4=major
+const MINOR_TRIAD_THIRDS  = [3, 4, 3, 3, 4]; // i, ♭III, iv, v, ♭VII
+const MAJOR_TRIAD_THIRDS  = [4, 3, 3, 4, 3]; // I, ii, iii, V, vi
 
 const FRET_MIN = 0;
 const FRET_MAX = 17;
@@ -89,28 +97,37 @@ function stringY(si: number) { return MT + si * CH; }
 export function PentatonicShapes() {
   const [mode, setMode] = useState<"minor" | "major">("minor");
   const [transpose, setTranspose] = useState(0);
+  const [triadDegreeIdx, setTriadDegreeIdx] = useState<number | null>(null);
 
-  const minorRootIdx = ((9 + transpose) % 12 + 12) % 12;
-  const majorRootIdx = ((0 + transpose) % 12 + 12) % 12;
-  const rootNote  = mode === "minor" ? NOTE_NAMES[minorRootIdx] : NOTE_NAMES[majorRootIdx];
-  const baseIdx   = mode === "minor" ? minorRootIdx : majorRootIdx;
-  const intervals = mode === "minor" ? MINOR_INTERVALS : MAJOR_INTERVALS;
+  const intervals    = mode === "minor" ? MINOR_INTERVALS : MAJOR_INTERVALS;
+  const degreeNames  = mode === "minor" ? MINOR_DEGREE_NAMES : MAJOR_DEGREE_NAMES;
+  const baseIdx      = (((mode === "minor" ? 9 : 0) + transpose) % 12 + 12) % 12;
+  const rootNote     = NOTE_NAMES[baseIdx];
 
-  const title    = mode === "minor"
-    ? `${NOTE_NAMES[minorRootIdx]}m Pentatonic`
-    : `${NOTE_NAMES[majorRootIdx]} Major Pentatonic`;
-  const subtitle = intervals.map(n => NOTE_NAMES[(baseIdx + n) % 12]).join(" · ");
+  const noteNames  = intervals.map(n => NOTE_NAMES[(baseIdx + n) % 12]);
+  const title      = `${rootNote}${mode === "minor" ? "m" : " Major"} Pentatonic`;
+  const subtitle   = noteNames.join(" · ");
+  const scaleNotes = new Set(noteNames);
 
-  // Which note names are in the current scale
-  const scaleNotes = new Set(intervals.map(n => NOTE_NAMES[(baseIdx + n) % 12]));
+  const triadInterval = triadDegreeIdx !== null ? intervals[triadDegreeIdx] : null;
+  const triadThird    = triadDegreeIdx !== null
+    ? (mode === "minor" ? MINOR_TRIAD_THIRDS : MAJOR_TRIAD_THIRDS)[triadDegreeIdx]
+    : 4;
+  const triadRoot     = triadInterval !== null ? (baseIdx + triadInterval) % 12 : null;
+  const triadRootName = triadRoot !== null ? NOTE_NAMES[triadRoot] : null;
+  const triadNotes    = triadRoot !== null ? new Set([
+    triadRootName!,
+    NOTE_NAMES[(triadRoot + triadThird) % 12],
+    NOTE_NAMES[(triadRoot + 7) % 12],
+  ]) : null;
 
   return (
     <main className="min-h-screen bg-[#111008] flex flex-col items-center justify-center px-4 py-14">
       <header className="text-center mb-10">
-        <h1 className="text-4xl font-extrabold tracking-[0.2em] text-[#92400e] mb-2">
+        <h1 className="text-4xl font-extrabold tracking-[0.2em] text-[#d97706] mb-2">
           {title}
         </h1>
-        <p className="text-sm tracking-[0.4em] text-[#6b5844]">{subtitle}</p>
+        <p className="text-sm tracking-[0.4em] text-[#a07850]">{subtitle}</p>
       </header>
 
       <div className="flex items-center gap-3 mb-10">
@@ -125,7 +142,7 @@ export function PentatonicShapes() {
             onClick={() => setMode("minor")}
             className={`px-6 py-2 transition-colors ${
               mode === "minor"
-                ? "bg-[#92400e] text-white"
+                ? "bg-[#d97706] text-black"
                 : "bg-[#1a1610] text-[#6b5844] hover:text-[#b09878]"
             }`}
           >
@@ -135,7 +152,7 @@ export function PentatonicShapes() {
             onClick={() => setMode("major")}
             className={`px-6 py-2 transition-colors ${
               mode === "major"
-                ? "bg-[#92400e] text-white"
+                ? "bg-[#d97706] text-black"
                 : "bg-[#1a1610] text-[#6b5844] hover:text-[#b09878]"
             }`}
           >
@@ -148,6 +165,23 @@ export function PentatonicShapes() {
         >
           →
         </button>
+      </div>
+
+      <div className="flex items-center gap-2 mb-10">
+        {intervals.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setTriadDegreeIdx(prev => prev === i ? null : i)}
+            className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${
+              triadDegreeIdx === i
+                ? "bg-[#d97706] border-[#d97706] text-black"
+                : "bg-[#1a1610] border-[#302820] text-[#6b5844] hover:text-[#b09878]"
+            }`}
+          >
+            <span>{degreeNames[i]}</span>
+            <span className="opacity-70">{noteNames[i]}</span>
+          </button>
+        ))}
       </div>
 
       <div className="overflow-x-auto w-full flex justify-center">
@@ -248,14 +282,42 @@ export function PentatonicShapes() {
               );
             })
           )}
+          {/* Triad overlay — G, B, e strings only */}
+          {triadNotes && [0, 1, 2].flatMap(si =>
+            Array.from({ length: FRET_COUNT }, (_, fi) => {
+              const noteName = getNote(5 - si, fi);
+              if (!triadNotes.has(noteName)) return null;
+              const ringColor = noteName === triadRootName ? "#fbbf24" : "rgba(255,255,255,0.85)";
+              return (
+                <circle
+                  key={`triad-${si}-${fi}`}
+                  cx={fretX(fi)} cy={stringY(si)}
+                  r={DR + 3}
+                  fill="none"
+                  stroke={ringColor}
+                  strokeWidth={1.5}
+                />
+              );
+            })
+          )}
         </svg>
       </div>
 
-      <div className="mt-10 flex items-center gap-2 text-xs text-[#6b5844] px-6 py-3 bg-[#1a1610] rounded-xl border border-[#302820]">
+      <div className="mt-10 flex items-center gap-4 text-xs text-[#6b5844] px-6 py-3 bg-[#1a1610] rounded-xl border border-[#302820]">
         <svg width={14} height={14} viewBox="0 0 14 14">
           <circle cx={7} cy={7} r={6} fill="#fbbf24" />
         </svg>
-        Root ({rootNote})
+        Root
+        <span className="text-[#302820] mx-1">|</span>
+        <svg width={14} height={14} viewBox="0 0 14 14">
+          <circle cx={7} cy={7} r={5} fill="none" stroke="#fbbf24" strokeWidth={1.5} />
+        </svg>
+        Triad root
+        <span className="text-[#302820] mx-1">|</span>
+        <svg width={14} height={14} viewBox="0 0 14 14">
+          <circle cx={7} cy={7} r={5} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={1.5} />
+        </svg>
+        Triad chord tone
       </div>
     </main>
   );
